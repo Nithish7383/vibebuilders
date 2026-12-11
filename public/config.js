@@ -18,7 +18,7 @@ window.STUDIO_CONFIG = {
     name: "The First Rule Club",
     description: "A live website Nithish built for The First Rule Club, a Madurai-based fitness community.",
     url: "https://thefirstruleclub.vercel.app/",
-    desktopImage: "images/first-rule-club-desktop.png",
+    desktopImage: "images/first-rule-club-800.webp",
     mobileImage: "images/first-rule-club-mobile.png",
     whatBuilt: "Nithish built the live website for the community."
   },

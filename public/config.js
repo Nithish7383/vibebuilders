@@ -9,6 +9,7 @@ window.STUDIO_CONFIG = {
   email: "",
   whatsappNumber: "917598986411",
   phoneNumber: "+917598986411",
+  techStack: [],
   developers: [
     { name: "Nithish", role: "AI Engineer", intro: "AI, websites, and practical automation." },
     { name: "Asviya", role: "Mobile App Developer", intro: "Mobile apps for customers and internal teams." }

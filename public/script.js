@@ -2,27 +2,44 @@
   const config = window.STUDIO_CONFIG || {};
   const all = (selector) => document.querySelectorAll(selector);
   const club = config.clubProject || {};
-  const app = config.appProject || {};
   all('[data-studio-name]').forEach((el) => { el.textContent = config.studioName || 'VibeBuilders'; });
-  document.title = `${config.studioName || 'VibeBuilders'} - We build websites for brands.`;
+  document.title = `${config.studioName || 'VibeBuilders'} — Websites for brands`;
   all('[data-club-name]').forEach((el) => { el.textContent = club.name || 'The First Rule Club'; });
   all('[data-club-description]').forEach((el) => { el.textContent = club.description || ''; });
-  all('[data-club-built]').forEach((el) => { el.textContent = club.whatBuilt || ''; });
-  const setImage = (selector, source) => { if (!source) return; all(selector).forEach((img) => { img.src = source; img.addEventListener('load', () => { img.closest('.browser-window, .mobile-screen, .hero-project')?.classList.add('has-image'); }); }); };
-  setImage('[data-club-hero]', club.desktopImage); setImage('[data-club-desktop]', club.desktopImage); setImage('[data-club-mobile]', club.mobileImage);
-  if (club.desktopImage && club.mobileImage) { const caption = document.querySelector('[data-preview-caption]'); if (caption) caption.hidden = true; }
-  const setLink = (selector, url) => all(selector).forEach((el) => { if (url) el.href = url; });
-  setLink('[data-club-link]', club.url);
-  if (app.enabled && (app.name || app.description || app.image || app.url)) { const card = document.querySelector('[data-app-project]'); card.hidden = false; all('[data-app-name]').forEach((el) => { el.textContent = app.name || 'Mobile app'; }); all('[data-app-description]').forEach((el) => { el.textContent = app.description || ''; }); setImage('[data-app-image]', app.image); setLink('[data-app-link]', app.url); }
-  (config.developers || []).forEach((person, index) => { const name = document.querySelector(`[data-developer-name="${index}"]`); const role = document.querySelector(`[data-developer-role="${index}"]`); const intro = document.querySelector(`[data-developer-intro="${index}"]`); if (name) name.textContent = person.name || ''; if (role) role.textContent = person.role || ''; if (intro) intro.textContent = person.intro || ''; });
-  const message = encodeURIComponent("Hi VibeBuilders, I\u2019d like to discuss a website for my brand.");
-  all('[data-contact]').forEach((el) => { if (config.whatsappNumber) el.href = `https://wa.me/${config.whatsappNumber.replace(/\D/g, '')}?text=${message}`; else if (config.email) el.href = `mailto:${config.email}?subject=Website enquiry&body=${message}`; else el.href = '#contact'; });
+  all('[data-club-link]').forEach((el) => { if (club.url) el.href = club.url; });
+  const image = document.querySelector('[data-club-desktop]');
+  if (image && club.desktopImage) image.src = club.desktopImage;
+  (config.developers || []).forEach((person, index) => {
+    const name = document.querySelector(`[data-person-name="${index}"]`);
+    const role = document.querySelector(`[data-person-role="${index}"]`);
+    if (name) name.textContent = person.name || '';
+    if (role) role.textContent = person.role || '';
+  });
+  const whatsapp = (text) => `https://wa.me/${(config.whatsappNumber || '').replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+  all('[data-contact]').forEach((el) => { if (config.whatsappNumber) el.href = whatsapp('Hi VibeBuilders, I’d like to discuss a website for my brand.'); else if (config.email) el.href = `mailto:${config.email}`; else el.href = '#contact'; });
   all('[data-call]').forEach((el) => { if (config.phoneNumber) el.href = `tel:${config.phoneNumber.replace(/[^+\d]/g, '')}`; else el.hidden = true; });
   all('[data-email]').forEach((el) => { if (config.email) { el.hidden = false; el.href = `mailto:${config.email}`; el.textContent = config.email; } });
+  const technologies = (config.techStack || []).filter(Boolean);
+  if (technologies.length) {
+    const section = document.querySelector('.tech');
+    const navItem = document.querySelector('[data-stack-nav]');
+    section.hidden = false;
+    navItem.hidden = false;
+    document.querySelector('[data-tech-list]').innerHTML = technologies.map((item) => `<span>${String(item).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span>`).join('');
+  }
   if (config.shareImage) document.querySelector('meta[property="og:image"]').content = config.shareImage;
   if (config.siteUrl) { const canonical = document.createElement('link'); canonical.rel = 'canonical'; canonical.href = config.siteUrl; document.head.appendChild(canonical); }
   document.querySelector('#year').textContent = new Date().getFullYear();
-  const toggle = document.querySelector('.menu-toggle'); const nav = document.querySelector('#site-nav');
+  document.querySelector('#proposal-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!config.whatsappNumber) { if (config.email) location.href = `mailto:${config.email}`; return; }
+    const data = new FormData(event.currentTarget);
+    const lines = ['Hi VibeBuilders, I’d like to discuss a website for my brand.', '', `Name: ${data.get('name')}`, `Project: ${data.get('project')}`];
+    if (data.get('brief')) lines.push(`Brief: ${data.get('brief')}`);
+    window.open(whatsapp(lines.join('\n')), '_blank', 'noopener,noreferrer');
+  });
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('#site-nav');
   toggle.addEventListener('click', () => { const open = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(open)); if (open) nav.querySelector('a').focus(); });
   nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }));
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); } });
